@@ -8,3 +8,4 @@
 7. Compile it  
 
 ## Linux
+1. Download and install Vulkan SDK from [here](https://vulkan.lunarg.com/sdk/home)
