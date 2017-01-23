@@ -1,0 +1,1 @@
+Every shader must be compiled in SPIR-V format. To do this run `glslangValidator -V shadername.shaderext` where V flag for compilation in SPIR-V format for Vulkan. 
