@@ -11,8 +11,8 @@ Make a Sponza Demo which will contain
 * Geometry Shader Light Source visualization
 * Cubemap  
 
--- reference is https://www.youtube.com/watch?v=_Na4TfODRuc.
--- Awesome light reference https://www.youtube.com/watch?v=MFWf6EOk8BY
+-- reference is https://www.youtube.com/watch?v=_Na4TfODRuc.  
+-- Awesome light reference https://www.youtube.com/watch?v=MFWf6EOk8BY  
 
 Other techniques which I want:
 Global Illumination ( research here best options ).
