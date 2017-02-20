@@ -9,8 +9,10 @@ Make a Sponza Demo which will contain
 * Parallax Occulusion Mapping
 * Depth of Field with hexagon bokeh
 * Geometry Shader Light Source visualization
-* Cubemap
+* Cubemap  
+
 -- reference is https://www.youtube.com/watch?v=_Na4TfODRuc.
+-- Awesome light reference https://www.youtube.com/watch?v=MFWf6EOk8BY
 
 Other techniques which I want:
 Global Illumination ( research here best options ).
