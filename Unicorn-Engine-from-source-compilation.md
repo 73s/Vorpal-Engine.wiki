@@ -4,7 +4,7 @@
 3. Download repository from github ``` git clone git@github.com:Godlike/Unicorn.git && cd Unicorn ```  
 4. Initialize submodules ``` git submodule init ```
 5. Update submodules ``` git submodule update ```
-6. Open by CMake Unicorn-Engine folder and generate Visual Studio solution
+6. Open with CMake GUI generate Visual Studio solution / Or just open by Visual Studio 2017 folder with CMakeLists.txt generate cache
 7. Compile it
 
 ## Linux
