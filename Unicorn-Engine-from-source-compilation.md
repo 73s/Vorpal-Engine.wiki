@@ -1,11 +1,18 @@
 ## Windows
 1. Download and install latest Vulkan SDK for Windows [here](https://vulkan.lunarg.com/sdk/home#windows)
 2. Download and install Vulkan validation layers from [here](https://github.com/KhronosGroup/Vulkan-LoaderAndValidationLayers), follow Windows Build instructions [how to install them](https://github.com/KhronosGroup/Vulkan-LoaderAndValidationLayers/blob/master/BUILD.md)
-3. download repository from github ``` git clone git@github.com:Godlike/Unicorn-Engine.git ```  
+3. Download repository from github ``` git clone git@github.com:Godlike/Unicorn.git && cd Unicorn ```  
 4. Initialize submodules ``` git submodule init ```
 5. Update submodules ``` git submodule update ```
-6. Open by CMake Unicorn-Engine folder and generate Visual Stuidio solution
-7. Compile it  
+6. Open by CMake Unicorn-Engine folder and generate Visual Studio solution
+7. Compile it
 
 ## Linux
 1. Download and install latest Vulkan SDK for Linux [here](https://vulkan.lunarg.com/sdk/home)
+2. Make sure to set up environmental variables `VULKAN_SDK` and `VK_LAYER_PATH`
+3. Download repository from github ``` git clone git@github.com:Godlike/Unicorn.git && cd Unicorn ```  
+4. Initialize submodules ``` git submodule init ```
+5. Update submodules ``` git submodule update ```
+6. Create and go to your build directory ``` mkdir .build && cd .build```
+7. Create a solution ``` cmake ..```
+8. Compile the project ``` make -j${nproc}```
