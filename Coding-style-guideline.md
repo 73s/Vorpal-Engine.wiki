@@ -1,8 +1,29 @@
+### Quick links:
+- [Goals of this document](#goals-of-this-document)
+- [Line length](#line-length)
+- [Indents and whitespaces](#indents-and-whitespaces)
+    - [Long expression splitting](#long-expression-splitting)
+- [Comments](#comments)
+    - [Class comments](#class-comments)
+    - [Code comments](#code-comments)
+    - [Copyright blocks](#copyright-blocks)
+- [Naming](#naming)
+    - [Files and directories](#files-and-directories)
+    - [Variables and macros](#variables-and-macros)
+    - [Classes and namespaces](#classes-and-namespaces)
+    - [Methods and functions](#methods-and-functions)
+- [Design](#design)
+
 # Goals of this document
 All ideas expressed in this document are aimed to `improve readability of the codebase`. Since this topic is quite broad we are covering only the following aspects:
 - code markup (comments, indents, whitespace character placement)
 - naming conventions
 - design approaches
+
+# Line length
+Optimal length of each line of code is **80 characters**. It is not mandatory, but is recommended both for readability and to make code editor-friendly. Some developers may use portrait orientation of their monitor or utilize multiple column layout in their editor which would make word wrapping produce suboptimal result.
+
+Try splitting your long lines to make them more readable without any word wrapping set.
 
 # Indents and whitespaces
 Indents allow to distinguish different scopes of code as well as improve readability of long expressions.
@@ -41,7 +62,7 @@ if (0 == i) //! GOOD: 1 empty line used for separation
 </details>
 
 ## Long expression splitting
-- Long expressions **shall be split** into multiple lines that have **1 extra level of indentation**. Only comment blocks are allowed to match indentation.
+- Long expressions **shall be split** into multiple lines that have **1 extra level of indentation**. Only comments are allowed to match indentation.
 - If there are commas or logic operators, they shall be put **on the next line** to allow for easier diff calculations when these expressions are expanded. (*)
 - Closing scopes **shall be put on their own line** (*)
 
@@ -126,7 +147,7 @@ To produce documentation we use [Doxygen](https://www.stack.nl/~dimitri/doxygen/
 
 Class comments should utilize [Doxygen commands](https://www.stack.nl/~dimitri/doxygen/manual/commands.html) in `@-format`. When writing Doxygen comments keep it mind that they are used by Doxygen and developers alike so readability is a pretty big factor.
 
-To improve readability of Doxygen comment blocks use _empty lines to separate blocks_ and _indent to align/markup information_ (mind the indent columns, try not to indent manually). Notice that in the following example there are consecutive whitespace characters after special Doxygen commands - this is done intentionally for markup purposes.
+To improve readability of Doxygen comment blocks use _empty lines to separate blocks_ and _indent to align/markup information_ (mind the indent columns, try not to indent manually). Notice that in the following example there are consecutive whitespace characters after special Doxygen commands, this is done intentionally for markup purposes.
 
 <details>
 <summary>Example code</summary>
@@ -151,17 +172,42 @@ To improve readability of Doxygen comment blocks use _empty lines to separate bl
  *  @return @c true on success, @c false otherwise
  */
 bool UnicornPower(uint64_t seed, bool onlyPositive);
+
+//! Window title name
+std::string m_name;
+
+//! Pointer to a monitor associated with the window
+Monitor* m_pMonitor;
 ```
 </details>
 
 ## Code comments
-Even though the general rule is `code should be self explanatory` sometimes you should add comments inside your code to guarantee readability (because of complex algorithms or nonintuitive pieces of code).
+Even though the general rule is `code should be self-explanatory` sometimes you should add comments inside your code to guarantee readability (because of complex algorithms or nonintuitive pieces of code).
 
-## Copyright blocks
-Each file should start with appropriate copyright information. For our code (not third party) the following snippet should be used:
+It is recommended to match preprocessor `#endif` with a comment describing what the preprocessor check was about.
+
+It is recommended to match `namespace` closing brace with a comment containing namespace's name.
 
 <details>
 <summary>Example code</summary>
+
+```c++
+#ifdef UnicornEngine_EXPORTS
+#define UNICORN_EXPORT __declspec(dllexport)
+#else
+#define UNICORN_EXPORT __declspec(dllimport)
+#endif  // UnicornEngine_EXPORTS
+
+namespace unicorn
+{
+// ...
+} // unicorn
+```
+</details>
+
+
+## Copyright blocks
+Each source file should start with appropriate copyright information. For our code (not third party) the following snippet should be used:
 
 ```c++
 /*
@@ -170,21 +216,112 @@ Each file should start with appropriate copyright information. For our code (not
 * (http://opensource.org/licenses/MIT)
 */
 ```
-</details>
-
-# Line length
-Optimal length of each line of code is **80 characters**. It is not mandatory, but is recommended both for readability and to make code editor-friendly. Some developers may use portrait orientation of their monitor or utilize multiple column layout in their editor which would make word wrapping produce suboptimal result.
-
-Try splitting your long lines to make them more readable without any word wrapping set.
 
 # Naming
+Consistent naming helps with code readability in a direct way.
 
-## Files
+Names **shall be short and descriptive** and, as most of other stuff, **self-explanatory**.
 
-## Variables
+## Files and directories
+We will only mention _naming_ conventions here, the directory layout will be covered later.
 
-## Classes
+- Filenames **shall be in `UpperCamelCase`**
+- Directory names **shall be in `lower_case_with_underscores`**
+- Ideally directory names **shall consist only of one word**
+
+## Variables and macros
+- Variables **shall be in `lowerCamelCase`**
+- If variable contains abbreviations, they **should follow `lowerCamelCase`** rule
+- Variables **shall not contain underscores unless the underscore is a part of prefix**
+    - Public class variables **shall not be prefixed**
+        - If public variable is used as a proxy to some other class' functionality, it **can use [Method's naming conventions](#methods-and-functions)** instead of variable naming conventions
+        - If public variable is a pointer, it **shall use pointer's prefix**
+    - Protected and private class variables **shall be prefixed with `m_`**
+    - Static class variables **shall be prefixed with `s_`**
+    - Global static variables **shall be prefixed with `g_`**
+    - Pointer variables **shall be prefixed with `p`** in addition to any other prefixes they may have
+    - Variables **shall not contain any other prefixes** (i.e. Hungarian notation)
+- Macros **shall be in `UPPER_CASE_WITH_UNDERSCORES`**
+
+<details>
+<summary>Example code</summary>
+
+```c++
+#define Stringify(x)    #x                      //! BAD: UpperCamelCase
+#define UNICORN_EXPORT __declspec(dllexport)    //! GOOD
+
+int i;              //! OK: general name for a counter
+bool g_running;     //! OK: global flag that may be accessed from other files
+float f;            //! BAD: undescriptive name
+float cameraFOV;    //! BAD: uppercase abbreviation
+
+class XmlParser     //! GOOD: abbreviation
+{
+public:
+    // ...
+    
+    EmptyCallback OnDone;   //! GOOD: public proxy to some callback
+    
+private:
+    static bool s_rdy;  //! BAD: unnecessary shortening
+    
+    bool valid;         //! BAD: no prefix
+    
+    void* m_buffer;     //! OK: no pointer prefix, but OK since it's a general name
+    uint32_t m_sz;      //! OK: but m_size would be better
+    
+    Content* m_ptr;     //! BAD: not descriptive name
+    File* m_pFile;      //! GOOD
+    
+    multimap<string, Node*> m_stringNodeMap;    //! BAD: too descriptive
+                                                //!      m_nodes would've been better
+};
+```
+</details>
+
+## Classes and namespaces
+We will only mention _naming_ conventions here, the namespace nesting and class design will be covered later.
+
+- **Class names shall contain a noun**
+- **Class names shall be in `UpperCamelCase`**
+- **Namespaces shall be in `lower_case_with_underscores`**
+- Ideally namespaces **shall consist only of one word**
+
+<details>
+<summary>Example code</summary>
+
+```c++
+namespace Parsers   //! BAD: UpperCamelCase
+{
+namespace markup_language   //! OK: but maybe unnecessary ¯\_(ツ)_/¯
+{
+
+class Check;        //! BAD: verb instead of a noun, not descriptive
+class Validator;    //! GOOD
+
+}
+}
+```
+</details>
 
 ## Methods and functions
+To make it easier to understand what are you refering to we suggest to distinguish between methods and functions as follows:
+- Function is independent and does not rely on external variables when operating on its inputs
+- Method is a function that is related to a class. Static methods are still considered methods if they work with static class variables.
+
+Naming conventions:
+- **Method and function names shall contain a verb**
+- **Method and function names shall be in `UpperCamelCase`**
+
+<details>
+<summary>Example code</summary>
+
+```c++
+void ProcessFromMemory(void* buffer, uint32_t size);    //! GOOD: UpperCamelCase
+bool isValid() const;   //! BAD: lowerCamelCase
+bool IsEof() const;     //! GOOD: UpperCamelCase and abbreviation
+                        //!       IsEOF() would've been OK since it's a widely used term
+```
+</details>
 
 # Design
