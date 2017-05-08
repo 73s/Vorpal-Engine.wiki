@@ -31,6 +31,7 @@ Indents allow to distinguish different scopes of code as well as improve readabi
 - For indents use **only spaces** and indent **4 spaces at a time**. Set up your editor/IDE accordingly.
 - There shall be **no trailing whitespace characters** at the end of each line.
 - There shall be **no more than 1 empty line** between lines of code.
+- All scopes *except namespaces* **shall be indented**
 
 <details>
 <summary>Example of bad code</summary>
@@ -209,12 +210,22 @@ namespace unicorn
 ## Copyright blocks
 Each source file should start with appropriate copyright information. For our code (not third party) the following snippet should be used:
 
+- C++
+
 ```c++
 /*
 * Copyright (C) 2017 by Godlike
 * This code is licensed under the MIT license (MIT)
 * (http://opensource.org/licenses/MIT)
 */
+```
+
+- CMake
+
+```cmake
+# Copyright (C) 2017 by Godlike
+# This code is licensed under the MIT license (MIT)
+# (http://opensource.org/licenses/MIT)
 ```
 
 # Naming
@@ -282,9 +293,9 @@ private:
 ## Classes and namespaces
 We will only mention _naming_ conventions here, the namespace nesting and class design will be covered later.
 
-- **Class names shall contain a noun**
-- **Class names shall be in `UpperCamelCase`**
-- **Namespaces shall be in `lower_case_with_underscores`**
+- Class names **shall contain a noun**
+- Class names **shall be in `UpperCamelCase`**
+- Namespaces **shall be in `lower_case_with_underscores`**
 - Ideally namespaces **shall consist only of one word**
 
 <details>
@@ -310,8 +321,8 @@ To make it easier to understand what are you refering to we suggest to distingui
 - Method is a function that is related to a class. Static methods are still considered methods if they work with static class variables.
 
 Naming conventions:
-- **Method and function names shall contain a verb**
-- **Method and function names shall be in `UpperCamelCase`**
+- Method and function names **shall contain a verb**
+- Method and function names **shall be in `UpperCamelCase`**
 
 <details>
 <summary>Example code</summary>
