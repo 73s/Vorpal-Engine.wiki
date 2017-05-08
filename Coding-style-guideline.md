@@ -13,6 +13,11 @@
     - [Classes and namespaces](#classes-and-namespaces)
     - [Methods and functions](#methods-and-functions)
 - [Design](#design)
+    - [Directory structure](#directory-structure)
+    - [File structure](#file-structure)
+    - [Subsystem structure](#subsystem-structure)
+    - [Class design](#class-design)
+    - [Architecture approaches](#architecture-approaches)
 
 # Goals of this document
 All ideas expressed in this document are aimed to `improve readability of the codebase`. Since this topic is quite broad we are covering only the following aspects:
@@ -45,6 +50,14 @@ if (0 == i) //! BAD: 2 empty lines used for separation
 {
     // ...
 }
+
+namespace unicorn
+{
+    namespace video //! BAD: extra indent
+    {
+        class Renderer; //! BAD: extra indents
+    }
+}
 ```
 </details>
 
@@ -58,6 +71,16 @@ int i = std::rand();
 if (0 == i) //! GOOD: 1 empty line used for separation
 {
     // ...
+}
+
+namespace unicorn
+{
+namespace video //! GOOD: no extra indents
+{
+
+class Renderer; //! GOOD: no extra indents
+
+}
 }
 ```
 </details>
@@ -336,3 +359,33 @@ bool IsEof() const;     //! GOOD: UpperCamelCase and abbreviation
 </details>
 
 # Design
+The design topic is quite broad, so we'll outline the topics we'll be talking about:
+* Directory structure
+* File structure
+* Subsystem structure
+* Class design
+* Architecture approaches
+
+## Directory structure
+Outer structure of repository is as follows:
+```bash
+.
+├── cmake           # global cmake modules
+├── demos           # project demos
+├── hooks           # repository hooks
+├── tests           # tests
+└── UnicornEngine   # engine directory
+    ├── cmake               # engine cmake modules [*]
+    ├── data                # built-in shaders and other assets
+    ├── docs                # doxygen settings
+    ├── external            # third-party or external projects
+    └─ [module structure]   # typical module structure that we'll cover further
+```
+
+## File structure
+
+## Subsystem structure
+
+## Class design
+
+## Architecture approaches
