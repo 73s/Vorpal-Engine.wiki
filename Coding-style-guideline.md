@@ -368,19 +368,176 @@ The design topic is quite broad, so we'll outline the topics we'll be talking ab
 
 ## Directory structure
 Outer structure of repository is as follows:
-```bash
+```console
 .
-├── cmake           # global cmake modules
-├── demos           # project demos
+├── cmake           # global cmake modules including but not limited to
+│                   # UnicornEngine's cmake configuration
+│
+├── demos           # unicorn engine demos
 ├── hooks           # repository hooks
 ├── tests           # tests
 └── UnicornEngine   # engine directory
-    ├── cmake               # engine cmake modules [*]
+    ├── cmake               # cmake modules describing `external` contents
+    │                       # and `modules` in this directory
+    │
     ├── data                # built-in shaders and other assets
     ├── docs                # doxygen settings
-    ├── external            # third-party or external projects
+    ├── external            # third-party or external projects that are statically
+    │                       # linked with UnicornEngine
+    │
     └─ [module structure]   # typical module structure that we'll cover further
 ```
+
+Each module (including UnicornEngine itself) has the following structure:
+```console
+[module root]
+├── CMakeLists.txt      # cmake project configuration for this module
+├── cmake               # [optional] cmake modules describing `modules` in this directory
+├── include             # directory to be used in cmake's `include_directories()`
+│   └── unicorn
+│       └─ [path to module root]
+│           └─ [module contents]
+├── source
+│   └─ [module contents]
+└─ [submodules]
+```
+
+Ideally modules **shall not contain any submodules or external projects** _with obvious exception for UnicornEngine that contains those_.
+
+All information regarding the module **shall be contained in `.cmake` file inside the `cmake` folder of parent directory**. This `.cmake` shall declare the following variables:
+* `${UNICORN_ENGINE_[MODULE]_DIR}` with the path to `module root` for cmake's `add_subdirectory()`
+* `${UNICORN_ENGINE_[MODULE]_INCLUDE_DIR}` with the path to `include` directory for cmake's `include_directories()`
+* `${UNICORN_ENGINE_[MODULE]_LIB}` with the module's library name(s) for cmake's `add_library()` and `target_link_libraries()`
+* All necessary information and prerequisites for module's `CMakeLists.txt`
+
+<details>
+<summary>Example of creating a module named `utility` with a `Logger` class</summary>
+
+Directory structure would look like this:
+```console
+.
+├── cmake
+│   └─M UnicornEngineConfig.cmake
+├── demos
+├── hooks
+├── tests
+└── UnicornEngine
+    ├─M CMakeLists.txt
+    ├── cmake
+    │   └─+ utility.cmake
+    ├── data
+    ├── docs
+    ├── external
+    └─+ utility
+        ├─+ CMakeLists.txt
+        ├─+ include
+        │   └─+ unicorn             # for `#include <unicorn/...>` includes
+        │       └─+ utility             # module name
+        │           └─+ Logger.hpp          # headers
+        └─+ source
+            └─+ Logger.cpp          # sources without module hierarchy
+
+```
+
+Now let's cover all modified/added files one by one:
+* `M cmake/UnicornEngineConfig.cmake`
+```diff
+@@ -14,4 +14,5 @@ set(UNICORN_ENGINE_INCLUDE_DIR
+ 
+ set(UNICORN_ENGINE_INCLUDE_DIRS
+     "${UNICORN_ENGINE_INCLUDE_DIR}"
++    "${UNICORN_ENGINE_ROOT}/utility/include"
+     CACHE LIST "List of UnicornEngine include directories")
+```
+
+* `M UnicornEngine/CMakeLists.txt`
+```diff
+@@ -46,3 +46,6 @@ include(loguru)
+ ## STB
+ include(stb)
++
++## utility
++include(utility)
+ 
+@@ -76,5 +79,6 @@ if (BUILD_SHARED_LIBS)
+     add_definitions(-D${UNICORN_ENGINE_LIB}_EXPORTS)
+ endif()
+ 
++add_subdirectory(utility)
+ 
+ set(UNICORN_ENGINE_HEADERS
+@@ -113,6 +117,8 @@ set(UNICORN_ENGINE_SOURCES
+ add_library(${UNICORN_ENGINE_LIB}
+     ${UNICORN_ENGINE_HEADERS}
+     ${UNICORN_ENGINE_SOURCES}
++
++    $<TARGET_OBJECTS:${UNICORN_ENGINE_UTILITY_LIB}>
+ )
+ 
+ if ("${CMAKE_CXX_COMPILER_ID}" STREQUAL "GNU")
+```
+
+* `A UnicornEngine/cmake/utility.cmake`
+```cmake
+# Copyright (C) 2017 by Godlike
+# This code is licensed under the MIT license (MIT)
+# (http://opensource.org/licenses/MIT)
+
+set(UNICORN_ENGINE_UTILITY_DIR
+    "${UNICORN_ENGINE_ROOT}/utility"
+)
+
+set(UNICORN_ENGINE_UTILITY_LIB
+    utility
+)
+```
+
+* `A UnicornEngine/utility/CMakeLists.txt`
+```cmake
+# Copyright (C) 2017 by Godlike
+# This code is licensed under the MIT license (MIT)
+# (http://opensource.org/licenses/MIT)
+
+cmake_minimum_required(VERSION 3.0)
+cmake_policy(VERSION 3.0)
+
+set(UTILITY_HEADERS
+    include/unicorn/utility/Logger.hpp
+)
+
+set(UTILITY_SOURCES
+    source/Logger.cpp
+)
+
+add_library(${UNICORN_ENGINE_UTILITY_LIB} OBJECT
+    ${UTILITY_HEADERS}
+    ${UTILITY_SOURCES}
+)
+
+if (UNIX)
+    set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -fPIC")
+endif()
+```
+
+There are also `Logger.hpp` and `Logger.cpp` files that we will not list here since they're not adding anything to the example.
+</details>
+
+---
+
+Here is the outline of this design approach (points marked with **†** are subject to change):
+* The idea is to separate _all external information_ (that can be used from different CMake files throughout the project i.e. tests, libraries, etc) from _internal mechanisms_ performed by module's `CMakeLists.txt`.
+* Only _domains_ are described as modules. Not every folder is a CMake project.
+* If you're not sure where your files shall be located, please ask for help in our [Discord chat](https://discord.gg/kQVvHQg)
+* `cmake/UnicornEngineConfig.cmake`
+    * **†** File contains hardcoded values that do not rely on `module.cmake`. This is done so that external projects (i.e. games) can use the same CMake variable for `include_directories()` to resolve all `#include <unicorn/...>` directives. _Note: [#65](https://github.com/Godlike/Unicorn/issues/65) is addressing this point._
+* `UnicornEngine/CMakeLists.txt`
+    * The `include([module])` and `add_subdirectory(${UNICORN_ENGINE_[MODULE]_DIR})` are split in order to allow for some global flags to be entered in-between.
+* `UnicornEngine/cmake/[module].cmake`
+    * Declares needed variables for proper CMake processing (both for `UnicornEngine/CMakeLists.txt` and `UnicornEngine/[module]/CMakeLists.txt`)
+* `UnicornEngine/[module]/include`
+    * **Contains the whole tree of includes starting with `unicorn` at top level**. This is done to allow `#include <unicorn/...>` directives without the use of final compiled package of includes (after cmake's `install()`.
+* `UnicornEngine/[module]/source`
+    * **Does not contain the whole tree, only the infrastructure of the module**. The directory should still follow the same structure as the `include/unicorn/[module path]` directory.
 
 ## File structure
 
