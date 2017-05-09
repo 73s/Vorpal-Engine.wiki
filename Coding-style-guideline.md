@@ -1,4 +1,5 @@
 ### Quick links:
+
 - [Goals of this document](#goals-of-this-document)
 - [Line length](#line-length)
 - [Indents and whitespaces](#indents-and-whitespaces)
@@ -14,23 +15,29 @@
     - [Methods and functions](#methods-and-functions)
 - [Design](#design)
     - [Directory structure](#directory-structure)
+    - [Submodule structure](#submodule-structure)
     - [File structure](#file-structure)
-    - [Subsystem structure](#subsystem-structure)
     - [Class design](#class-design)
     - [Architecture approaches](#architecture-approaches)
 
+
 # Goals of this document
+
 All ideas expressed in this document are aimed to `improve readability of the codebase`. Since this topic is quite broad we are covering only the following aspects:
 - code markup (comments, indents, whitespace character placement)
 - naming conventions
 - design approaches
 
+
 # Line length
+
 Optimal length of each line of code is **80 characters**. It is not mandatory, but is recommended both for readability and to make code editor-friendly. Some developers may use portrait orientation of their monitor or utilize multiple column layout in their editor which would make word wrapping produce suboptimal result.
 
 Try splitting your long lines to make them more readable without any word wrapping set.
 
+
 # Indents and whitespaces
+
 Indents allow to distinguish different scopes of code as well as improve readability of long expressions.
 
 - For indents use **only spaces** and indent **4 spaces at a time**. Set up your editor/IDE accordingly.
@@ -85,7 +92,9 @@ class Renderer; //! GOOD: no extra indents
 ```
 </details>
 
+
 ## Long expression splitting
+
 - Long expressions **shall be split** into multiple lines that have **1 extra level of indentation**. Only comments are allowed to match indentation.
 - If there are commas or logic operators, they shall be put **on the next line** to allow for easier diff calculations when these expressions are expanded. (*)
 - Closing scopes **shall be put on their own line** (*)
@@ -144,7 +153,9 @@ Window::Window(uint32_t id, int32_t width, int32_t height,  //! OK: arguments ar
 ```
 </details>
 
+
 # Comments
+
 There are 3 types of comments that should be thought of:
 - class comments describing classes, their methods and variables
 - code comments describing complex algorithms and nonintuitive pieces of code
@@ -166,7 +177,9 @@ When writing Doxygen comments use `//!` for single line comments and `/** ... */
 
 When writing general comments use `//` for single line comments and `/* ... */` for multiline comment blocks. Matching indent is optional. Remember that main idea is improving code readability so if something is not hard to do and results in easier-to-read code - **do it**.
 
+
 ## Class comments
+
 To produce documentation we use [Doxygen](https://www.stack.nl/~dimitri/doxygen/) and all files in header directories are used as input for it.
 
 Class comments should utilize [Doxygen commands](https://www.stack.nl/~dimitri/doxygen/manual/commands.html) in `@-format`. When writing Doxygen comments keep it mind that they are used by Doxygen and developers alike so readability is a pretty big factor.
@@ -205,7 +218,9 @@ Monitor* m_pMonitor;
 ```
 </details>
 
+
 ## Code comments
+
 Even though the general rule is `code should be self-explanatory` sometimes you should add comments inside your code to guarantee readability (because of complex algorithms or nonintuitive pieces of code).
 
 It is recommended to match preprocessor `#endif` with a comment describing what the preprocessor check was about.
@@ -231,6 +246,7 @@ namespace unicorn
 
 
 ## Copyright blocks
+
 Each source file should start with appropriate copyright information. For our code (not third party) the following snippet should be used:
 
 - C++
@@ -251,19 +267,28 @@ Each source file should start with appropriate copyright information. For our co
 # (http://opensource.org/licenses/MIT)
 ```
 
+
 # Naming
+
 Consistent naming helps with code readability in a direct way.
 
 Names **shall be short and descriptive** and, as most of other stuff, **self-explanatory**.
 
+
 ## Files and directories
+
 We will only mention _naming_ conventions here, the directory layout will be covered later.
 
 - Filenames **shall be in `UpperCamelCase`**
 - Directory names **shall be in `lower_case_with_underscores`**
 - Ideally directory names **shall consist only of one word**
+- Header files **shall have .hpp extension**
+- Source files **shall have .cpp extension**
+- Template implementation files **shall have .imp extension**
+
 
 ## Variables and macros
+
 - Variables **shall be in `lowerCamelCase`**
 - If variable contains abbreviations, they **should follow `lowerCamelCase`** rule
 - Variables **shall not contain underscores unless the underscore is a part of prefix**
@@ -276,6 +301,7 @@ We will only mention _naming_ conventions here, the directory layout will be cov
     - Pointer variables **shall be prefixed with `p`** in addition to any other prefixes they may have
     - Variables **shall not contain any other prefixes** (i.e. Hungarian notation)
 - Macros **shall be in `UPPER_CASE_WITH_UNDERSCORES`**
+- CMake variables **shall be in `UPPER_CASE_WITH_UNDERSCORES`
 
 <details>
 <summary>Example code</summary>
@@ -313,7 +339,9 @@ private:
 ```
 </details>
 
+
 ## Classes and namespaces
+
 We will only mention _naming_ conventions here, the namespace nesting and class design will be covered later.
 
 - Class names **shall contain a noun**
@@ -338,7 +366,9 @@ class Validator;    //! GOOD
 ```
 </details>
 
+
 ## Methods and functions
+
 To make it easier to understand what are you refering to we suggest to distinguish between methods and functions as follows:
 - Function is independent and does not rely on external variables when operating on its inputs
 - Method is a function that is related to a class. Static methods are still considered methods if they work with static class variables.
@@ -358,15 +388,19 @@ bool IsEof() const;     //! GOOD: UpperCamelCase and abbreviation
 ```
 </details>
 
+
 # Design
+
 The design topic is quite broad, so we'll outline the topics we'll be talking about:
-* Directory structure
-* File structure
-* Subsystem structure
-* Class design
-* Architecture approaches
+- Directory structure
+- File structure
+- Submodule structure
+- Class design
+- Architecture approaches
+
 
 ## Directory structure
+
 Outer structure of repository is as follows:
 ```console
 .
@@ -388,6 +422,9 @@ Outer structure of repository is as follows:
     └─ [module structure]   # typical module structure that we'll cover further
 ```
 
+
+## Submodule structure
+
 Each module (including UnicornEngine itself) has the following structure:
 ```console
 [module root]
@@ -404,11 +441,15 @@ Each module (including UnicornEngine itself) has the following structure:
 
 Ideally modules **shall not contain any submodules or external projects** _with obvious exception for UnicornEngine that contains those_.
 
-All information regarding the module **shall be contained in `.cmake` file inside the `cmake` folder of parent directory**. This `.cmake` shall declare the following variables:
-* `${UNICORN_ENGINE_[MODULE]_DIR}` with the path to `module root` for cmake's `add_subdirectory()`
-* `${UNICORN_ENGINE_[MODULE]_INCLUDE_DIR}` with the path to `include` directory for cmake's `include_directories()`
-* `${UNICORN_ENGINE_[MODULE]_LIB}` with the module's library name(s) for cmake's `add_library()` and `target_link_libraries()`
-* All necessary information and prerequisites for module's `CMakeLists.txt`
+All information regarding the module **shall be contained in `.cmake` file inside the `cmake` directory of parent directory**. This `.cmake` shall declare the following variables:
+- `${UNICORN_ENGINE_[MODULE]_DIR}` with the path to `module root` for cmake's `add_subdirectory()`
+- `${UNICORN_ENGINE_[MODULE]_INCLUDE_DIR}` with the path to `include` directory for cmake's `include_directories()`
+- `${UNICORN_ENGINE_[MODULE]_LIB}` with the module's library name(s) for cmake's `add_library()` and `target_link_libraries()`
+- All necessary information and prerequisites for module's `CMakeLists.txt`
+
+External module configuration **shall be contained in `[Module]Config.cmake` file. Module name in this case shall be in `UpperCamelCase`.
+
+Internal module configuration **shall be contained in `[module].cmake` file. Module name in this case shall be in `lower_case_with_underscores`.
 
 <details>
 <summary>Example of creating a module named `utility` with a `Logger` class</summary>
@@ -440,7 +481,7 @@ Directory structure would look like this:
 ```
 
 Now let's cover all modified/added files one by one:
-* `M cmake/UnicornEngineConfig.cmake`
+- `M cmake/UnicornEngineConfig.cmake`
 ```diff
 @@ -14,4 +14,5 @@ set(UNICORN_ENGINE_INCLUDE_DIR
  
@@ -450,7 +491,7 @@ Now let's cover all modified/added files one by one:
      CACHE LIST "List of UnicornEngine include directories")
 ```
 
-* `M UnicornEngine/CMakeLists.txt`
+- `M UnicornEngine/CMakeLists.txt`
 ```diff
 @@ -46,3 +46,6 @@ include(loguru)
  ## STB
@@ -477,7 +518,7 @@ Now let's cover all modified/added files one by one:
  if ("${CMAKE_CXX_COMPILER_ID}" STREQUAL "GNU")
 ```
 
-* `A UnicornEngine/cmake/utility.cmake`
+- `A UnicornEngine/cmake/utility.cmake`
 ```cmake
 # Copyright (C) 2017 by Godlike
 # This code is licensed under the MIT license (MIT)
@@ -492,7 +533,7 @@ set(UNICORN_ENGINE_UTILITY_LIB
 )
 ```
 
-* `A UnicornEngine/utility/CMakeLists.txt`
+- `A UnicornEngine/utility/CMakeLists.txt`
 ```cmake
 # Copyright (C) 2017 by Godlike
 # This code is licensed under the MIT license (MIT)
@@ -525,23 +566,134 @@ There are also `Logger.hpp` and `Logger.cpp` files that we will not list here si
 ---
 
 Here is the outline of this design approach (points marked with **†** are subject to change):
-* The idea is to separate _all external information_ (that can be used from different CMake files throughout the project i.e. tests, libraries, etc) from _internal mechanisms_ performed by module's `CMakeLists.txt`.
-* Only _domains_ are described as modules. Not every folder is a CMake project.
-* If you're not sure where your files shall be located, please ask for help in our [Discord chat](https://discord.gg/kQVvHQg)
-* `cmake/UnicornEngineConfig.cmake`
-    * **†** File contains hardcoded values that do not rely on `module.cmake`. This is done so that external projects (i.e. games) can use the same CMake variable for `include_directories()` to resolve all `#include <unicorn/...>` directives. _Note: [#65](https://github.com/Godlike/Unicorn/issues/65) is addressing this point._
-* `UnicornEngine/CMakeLists.txt`
-    * The `include([module])` and `add_subdirectory(${UNICORN_ENGINE_[MODULE]_DIR})` are split in order to allow for some global flags to be entered in-between.
-* `UnicornEngine/cmake/[module].cmake`
-    * Declares needed variables for proper CMake processing (both for `UnicornEngine/CMakeLists.txt` and `UnicornEngine/[module]/CMakeLists.txt`)
-* `UnicornEngine/[module]/include`
-    * **Contains the whole tree of includes starting with `unicorn` at top level**. This is done to allow `#include <unicorn/...>` directives without the use of final compiled package of includes (after cmake's `install()`.
-* `UnicornEngine/[module]/source`
-    * **Does not contain the whole tree, only the infrastructure of the module**. The directory should still follow the same structure as the `include/unicorn/[module path]` directory.
+- The idea is to separate _all external information_ (that can be used from different CMake files throughout the project i.e. tests, libraries, etc) from _internal mechanisms_ performed by module's `CMakeLists.txt`.
+- Only _domains_ are described as modules. Not every directory is a CMake project.
+- If you're not sure where your files shall be located, please ask for help in our [Discord chat](https://discord.gg/kQVvHQg)
+- `cmake/UnicornEngineConfig.cmake`
+    - **†** File contains hardcoded values that do not rely on `module.cmake`. This is done so that external projects (i.e. games) can use the same CMake variable for `include_directories()` to resolve all `#include <unicorn/...>` directives. _Note: [#65](https://github.com/Godlike/Unicorn/issues/65) is addressing this point._
+- `UnicornEngine/CMakeLists.txt`
+    - The `include([module])` and `add_subdirectory(${UNICORN_ENGINE_[MODULE]_DIR})` are split in order to allow for some global flags to be entered in-between.
+- `UnicornEngine/cmake/[module].cmake`
+    - Declares needed variables for proper CMake processing (both for `UnicornEngine/CMakeLists.txt` and `UnicornEngine/[module]/CMakeLists.txt`)
+- `UnicornEngine/[module]/include`
+    - **Contains the whole tree of includes starting with `unicorn` at top level**. This is done to allow `#include <unicorn/...>` directives without the use of final compiled package of includes (after cmake's `install()`.
+- `UnicornEngine/[module]/source`
+    - **Does not contain the whole tree, only the infrastructure of the module**. The directory should still follow the same structure as the `include/unicorn/[module path]` directory.
+
+---
+
+On a different note we have to address what should be used as a `git submodule` and not placed inside the repository. Here is a quick list of questions that you can use for a reference:
+- Is the module developed solely for our project? If not - it should always be used as `git submodule`.
+- Will commits for the module unnecessarily clutter `master` commit history and pull requests?
+- Will the use of the module benefit of `revert` feature? If commit history is rich, it would be easier to rollback to some previous state by switching `git submodule hash` instead of reverting commits.
+- Shall the project use only **stable** versions of the module?
+- Are the issues for the module independent from the project?
+- Does it make sense to provide third-party solutions for the same _domain of problems_ as an alternative to this module? i.e. support of different physics engines
 
 ## File structure
 
-## Subsystem structure
+In this section we will discuss different file structures:
+- [CMake module structure](#cmake-module-structure)
+- [CMakeLists.txt structure](#cmakeliststxt-structure)
+- [Header structure](#header-structure)
+- [Source structure](#source-structure)
+
+Each file shall have corresponding [copyright block](#copyright-blocks) in the beginning. It will not be mentioned in the following sections.
+
+### CMake module structure
+
+All variables in CMake module files (`.cmake`) **shall have descriptive docstring**.
+
+External module configuration shall be structured as follows:
+1. Module configuration variables that will be processed by module's CMakeLists.txt [if applicable]
+2. `${[MODULE]_DIR}` and `${[MODULE]_INCLUDE_DIR}` variables
+3. `${[MODULE]_LIB}` variable [if applicable]
+
+Internal module configuration shall be structured as follows:
+1. `${[MODULE]_DIR}` and `${[MODULE]_INCLUDE_DIR}` variables
+2. `${[MODULE]_LIB}` variable [if applicable]
+3. Validations and other variables for the module
+    - May include `add_definitions()` if necessary
+
+### CMakeLists.txt structure
+
+Try to keep the following structure for CMakeLists.txt files:
+1. `cmake_minimum_required()` and `cmake_policy()`
+    - Try to keep the minimum required version. Check with documentation when in doubt
+2. `include_directories()`
+3. `add_definitions()`
+4. `set([MODULE]_HEADERS)` containing all headers in this module
+    - Use empty lines to separate directories
+    - Consider splitting to several variables if the list gets too long
+5. `set([MODULE]_SOURCES)` containins all sources in this module
+    - Use empty lines to separate directories
+    - Consider splitting to several variables if the list gets too long
+6. `add_library(${[MODULE}_LIB OBJECT)` with all `${[MODULE]_HEADERS}` and `${[MODULE]_SOURCES}`
+
+This list shall be used as a guide and not the rule. If it makes sense to reorder some stuff for better readability - go for it.
+
+### Header structure
+
+1. The `#define` guard
+    - All header files should have `#define` guards to prevent multiple inclusion
+    - The name of the guard should be formatted according to file's include path:
+    ```c++
+    #ifndef UNICORN_SYSTEM_LOGGER_HPP
+    #define UNICORN_SYSTEM_LOGGER_HPP
+
+    // ...
+
+    #endif  // UNICORN_SYSTEM_LOGGER_HPP
+    ```
+2. Include directives in the following order:
+    1. Other headers in this module
+    2. Headers from other `unicorn` modules
+    3. Headers from third-party modules but **only if they should be included from header files**
+    4. System includes
+
+    ---
+
+    - Use empty lines to separate between groups
+    - Use empty lines to separate directories within their group
+    - All include directives shall be sorted alphabetically within their group
+3. Preprocessor macros
+    - If some `#include` depends on some preprocessor definition, it may be placed next to the corresponding `#include` definition
+4. Forward declarations
+    - Use forward declarations **where it makes sense**
+    - Avoid using forward declarations when you're _using the variable_ (even when you're just proxying it)
+    - Remember about potential problems with forward declarations such as:
+        - Hidden dependencies when recompilations didn't happen for the code that was _using the variable_
+        - External module updates may brake forward declarations altogether
+        - If a header declares multiple symbols, forward declaring them would be more verbose than a simple `#include` which may hurt readability
+        - Forward declarations may be proxied from other `#include` directives, so be aware of it
+5. Class/struct/template declarations
+    - Access modifiers **shall be explicitly stated and declared in the following order**:
+        1. `public`
+        2. `protected`
+        3. `private`
+    - Empty access modifiers **shall be omitted**
+    - Each access modifier **shall be declared only once**
+    - Contents of each access modifier group **shall be in the following order**:
+        1. `using`
+        1. `typedef`
+        1. nested `class`/`struct`/`template`
+        1. `static const` variables
+        1. `static` methods
+        1. `static` variables
+        1. class methods (with rule of five)
+            1. all needed versions of constructor
+            2. copy constructor
+            3. copy assignment operator
+            4. move constructor
+            5. move assignment operator
+            6. destructor
+            7. all other methods
+        1. class variables
+6. `#include` for template implementation [if applicable]
+
+Important notes:
+- Use general language features instead of `#pragma`.
+- Avoid using `#pragma` altogether when you can help it. **Pragmas are implementation dependent**. Use them only when you _know what you're doing_ and you _aim only at specific compilers_ (i.e. eliminating _false positive_ warnings).
 
 ## Class design
 
