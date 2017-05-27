@@ -1,6 +1,4 @@
-- [Coding style guideline](https://github.com/Godlike/Unicorn/wiki/Coding-style-guideline)
-    - Line length
-    - Indents and whitespaces
-    - Comments
-    - Naming
-    - Design
+- [Coding style guideline](Coding-style-guideline)
+    - [Naming](Coding-style-naming)
+    - [Design](Coding-style-design)
+    - [C++ features](Coding-style-cpp-features)

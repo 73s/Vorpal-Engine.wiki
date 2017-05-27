@@ -1,0 +1,68 @@
+### Quick links:
+
+- [pointers and references](#pointers-and-references)
+- [const placement](#const-placement)
+- [auto keyword](#auto-keyword)
+
+# C++ features
+
+C++ has many features and the number is growing with every standard. This document covers the usage of certain c++ features and syntactic nuances in our project.
+
+
+## Pointers and references
+
+References and pointers express intent and lifetime control over an object.
+Consider the following points as hints on what shall be used when passing an object to a method:
+- Shall the object be modified within a method, but the modifications shall not be visible to the caller - pass by value
+- Shall the modifications on the object be visible to the caller - pass by reference
+- Shall the object be used as-is and modifications shall be forbidden - pass by const reference
+- The object is optional, nullable or resettable - pass by pointer (also consider const pointers) and **check it against nullptr**
+- The object's lifetime shall be **shared** by the method - pass by `shared_ptr`
+
+Smart pointers shall be used not only to make sure dangling pointers are cleared, but also as a means to express the lifetime control over an object.
+- Use raw pointers and references when passing non-owning references to the object
+- Use raw pointers and references when the object outlives the referencing object or scope
+- Use `shared_ptr` (and `weak_ptr) when sharing the ownership (lifetime) of the pointer
+- Use `unique_ptr` to limit the lifetime control over the pointer
+
+
+## `const` placement
+
+In C++ const can be placed both to the left and to the right of desired variable, so the following are all valid placements:
+
+```c++
+const int zero = 0;
+int const one = 1;
+
+const char* str = "Hurr durr";
+char const* s = "I'm a hoers";
+
+const int& a = zero;
+int const& b = one;
+```
+
+Any of the listed forms can be used. It is not a rule, but consider placing `const` to the right of the type because it is more consistent with const pointers:
+
+```c++
+char const* const hello = "world";
+```
+
+
+## `auto` keyword
+
+If you're using `auto` keyword, use it only when the actual type is explicitly visible or intuitive. `auto` makes reviewing the code suboptimal if the type can't be deduced on spot.
+The same approach applies to using IDEs - if your IDE shows it properly it does not mean other contributors are using it.
+Avoid using `auto` with return values of methods.
+
+<details>
+<summary>Example code</summary>
+
+```c++
+auto str = std::string("Hello world");  //! GOOD: explicit type
+auto const limit = 0ul; //! GOOD: explicit type via literal
+
+auto it = objects.begin();  //! OK: iterator (intuitive)
+
+auto sum = values.sum();    //! BAD: masked type
+```
+</details>
