@@ -1,0 +1,6 @@
+- [Coding style guideline](https://github.com/Godlike/Unicorn/wiki/Coding-style-guideline)
+    - Line length
+    - Indents and whitespaces
+    - Comments
+    - Naming
+    - Design
