@@ -216,7 +216,7 @@ In this section we will discuss different file structures:
 - [Header structure](#header-structure)
 - [Source structure](#source-structure)
 
-Each file shall have corresponding [copyright block](#copyright-blocks) in the beginning. It will not be mentioned in the following sections.
+Each file shall have corresponding [copyright block](Coding-style-guideline#copyright-blocks) in the beginning. It will not be mentioned in the following sections.
 
 ### CMake module structure
 
