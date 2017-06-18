@@ -1,6 +1,8 @@
 ### Quick links:
 
 - [pointers and references](#pointers-and-references)
+- [variable initialization](#variable-initialization)
+- [multiple variable declarations](#multiple-variable-declarations)
 - [const placement](#const-placement)
 - [auto keyword](#auto-keyword)
 
