@@ -23,7 +23,37 @@ Smart pointers shall be used not only to make sure dangling pointers are cleared
 - Use raw pointers and references when passing non-owning references to the object
 - Use raw pointers and references when the object outlives the referencing object or scope
 - Use `shared_ptr` (and `weak_ptr) when sharing the ownership (lifetime) of the pointer
-- Use `unique_ptr` to limit the lifetime control over the pointer
+- Use `unique_ptr` when transferring the lifetime control of the pointer
+
+
+## Variable initialization
+
+**Always initialize variables** upon declaration
+
+
+## Multiple variable declarations
+
+C++ allows to declare multiple variables in one line reusing the same type for these variables. However such approach may lead to hiding the variable and intent of the declaration.
+Types and references/pointers to the type may be mixed in multiple variable declaration which makes it harder to process.
+
+- **Only use one declaration per line** for class members
+- **Avoid using multiple declarations altogether**;
+
+```c++
+int* pi, i;         //! BAD: mixed types
+int j, *pj;         //! BAD: type and * are far apart
+int m, n = 0;       //! BAD: only n is initialized with 0
+
+int i = 0;
+int j = 0;
+int* pi = nullptr;  //! GOOD: one declaration per line
+
+std::array<double, 3> ptA, ptB, ptC;  //! BAD: type has a meaning and used for several properties
+
+typedef std::array<double, 3> PointType;    //! GOOD: typedef adds a meaning to the complex type
+PointType ptA, ptB; //! OK: variables are using typedef but would be better off with one declaration per line
+PointType ptC;      //! GOOD: one declaration per line
+```
 
 
 ## `const` placement

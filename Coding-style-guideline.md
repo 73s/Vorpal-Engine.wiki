@@ -150,6 +150,7 @@ There are 3 types of comments that should be thought of:
 - code comments describing complex algorithms and nonintuitive pieces of code
 - copyright comment blocks
 
+Comments shall be descriptive of `what is the purpose of X` or `what X does`, but **not** `what X is`, `how X is used` or any other implementation-related information.
 When writing Doxygen comments use `//!` for single line comments and `/** ... */` for multiline comment blocks. Try matching asterisk characters in multiline comment blocks as follows:
 
 <details>
@@ -165,6 +166,7 @@ When writing Doxygen comments use `//!` for single line comments and `/** ... */
 </details>
 
 When writing general comments use `//` for single line comments and `/* ... */` for multiline comment blocks. Matching indent is optional. Remember that main idea is improving code readability so if something is not hard to do and results in easier-to-read code - **do it**.
+Argument descriptions shall contain information on what it represents and possible constraints or details of the argument. As a general rule do not mention implementation details when describing arguments.
 
 
 ## Class comments
