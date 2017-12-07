@@ -1,1 +1,0 @@
-![](https://dl.dropboxusercontent.com/s/rm8i0lwm5go1dcp/Pegas.png)
