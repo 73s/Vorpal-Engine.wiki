@@ -2,3 +2,4 @@
     - [Naming](Coding-style-naming)
     - [Design](Coding-style-design)
     - [C++ features](Coding-style-cpp-features)
+- [Engine from source compilation](Unicorn-Engine-from-source-compilation)
