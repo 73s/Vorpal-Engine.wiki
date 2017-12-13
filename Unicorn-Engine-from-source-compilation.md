@@ -8,6 +8,9 @@
 7. Compile it
 
 ## Linux
+Ubuntu:
+sudo apt-get install cmake git xorg-dev libglu1-mesa-dev  
+  
 1. Download and install latest Vulkan SDK for Linux [here](https://vulkan.lunarg.com/sdk/home)
 2. Make sure to set up environmental variables `VULKAN_SDK` and `VK_LAYER_PATH`
 3. Download repository from github ``` git clone git@github.com:Godlike/Unicorn.git && cd Unicorn ```  
