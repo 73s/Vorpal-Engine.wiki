@@ -9,7 +9,7 @@
 
 ## Linux
 Ubuntu:
-sudo apt-get install cmake git xorg-dev libglu1-mesa-dev  
+sudo apt-get install cmake git xorg-dev libglu1-mesa-dev libglm-dev graphviz libxcb-dri3-0 libxcb-present0 libpciaccess0 libpng-dev libxcb-dri3-dev libx11-dev libmirclient-dev libwayland-dev libxrandr-dev  
   
 1. Download and install latest Vulkan SDK for Linux [here](https://vulkan.lunarg.com/sdk/home)
 2. Make sure to set up environmental variables `VULKAN_SDK` and `VK_LAYER_PATH`
