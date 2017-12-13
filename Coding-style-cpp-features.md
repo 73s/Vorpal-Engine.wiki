@@ -100,13 +100,13 @@ auto sum = values.sum();    //! BAD: masked type
 ```
 </details>
 
-## `using`directive and declaration
+## `using` directive and declaration
 
 Avoid `using namespace` directive since it may lead to unintended ADL behavior. Use explicit `namespace` scope to resolve method and type signatures.
 
 If you want to introduce a shortcut to some specific method or type, consider `using` declaration.
 
-Do not introduce symbols to global namespace, place `using` declarations within the scope where they are being used. Local `using` declarations help to understand scope dependencies and make it easier to track these dependencies in future code maintenance.
+**Do not introduce symbols to global namespace**, place `using` declarations within the scope where they are being used. Local `using` declarations help to understand scope dependencies and make it easier to track these dependencies in future code maintenance.
 
 <details>
 <summary>Example code</summary>
